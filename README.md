@@ -1,44 +1,73 @@
-﻿# LibreHardwareMonitor
+﻿# LibreHardwareMonitor（taketake5656 フォーク版）
 [![GitHub license](https://img.shields.io/github/license/LibreHardwareMonitor/LibreHardwareMonitor?label=License)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/LICENSE)
 
 [![NuGet](https://img.shields.io/nuget/v/LibreHardwareMonitorLib?label=NuGet&logo=nuget&logoColor=white)](https://www.nuget.org/packages/LibreHardwareMonitorLib/)
 [![NuGet (Prerelases)](https://img.shields.io/nuget/vpre/LibreHardwareMonitorLib?label=NuGet-Prerelease&logo=nuget&logoColor=white)](https://www.nuget.org/packages/LibreHardwareMonitorLib/)
 [![Downloads](https://img.shields.io/nuget/dt/LibreHardwareMonitorLib?label=Downloads&logo=nuget&logoColor=white)](https://www.nuget.org/packages/LibreHardwareMonitorLib/)
 
-Libre Hardware Monitor is free software that can monitor the temperature sensors, fan speeds, voltages, load and clock speeds of your computer. 
 
-## What's included?
-| Name| Build Status |
+> **このリポジトリについて**
+> 本家 [LibreHardwareMonitor/LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) に、自分用の修正を加えたフォークです。
+
+## このフォークでの変更点
+### デスクトップガジェットがスリープ復帰時にクラッシュする問題の修正
+「Show Gadget」を有効にしていると、スリープからの復帰時にときどき次の例外で落ちる問題を修正しました。
+
+```
+System.InvalidOperationException: Object is currently in use elsewhere.
+   at LibreHardwareMonitor.UI.SensorGadget.OnPaint(...)
+```
+
+- **原因**：復帰直後にハードウェアが作り直されると、センサーの追加・削除イベントがバックグラウンドの更新スレッドで発生します。このときガジェット（`SensorGadget`）がそのスレッドでサイズ変更と再描画を行い、UI スレッドのタイマー描画と同じ GDI+ の `Graphics` を同時に使っていました。
+- **修正内容**：`SensorGadget` で受け取るハードウェア・センサーの追加・削除イベントを、`SynchronizationContext.Post` で UI スレッドに回して処理するようにしました（`LibreHardwareMonitor.Windows.Forms/UI/SensorGadget.cs`）。
+- **確認状況**：v0.9.6 ベースの修正版（`fix/gadget-thread-safety` ブランチ）を 2 週間使い、スリープ復帰後のクラッシュが起きないことを確認済みです。
+
+### ビルド済みファイルの入手方法
+master に push すると、本家と同じ `master` ワークフローで GitHub Actions のビルドが走ります（NuGet への公開は本家リポジトリでのみ行われます）。
+
+- [Actions](https://github.com/taketake5656/LibreHardwareMonitor/actions/workflows/master.yml) の各実行ページの「Artifacts」からダウンロードできます（保持期間 90 日）。
+  - `LibreHardwareMonitor.Windows.Forms`：.NET Framework 4.7.2 版（通常はこちら）
+  - `LibreHardwareMonitor.Windows.Forms (.NET 10)`：.NET 10 版
+
+---
+
+以下は本家 README の日本語訳です。
+
+## 概要
+Libre Hardware Monitor は、コンピューターの温度センサー、ファン回転数、電圧、負荷、クロック周波数を監視できるフリーソフトウェアです。
+
+## 含まれるもの
+| 名前 | ビルド状況 |
 | --- | --- |
-| **LibreHardwareMonitorLib** <br /> Library that allows you to use all features in your own application | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
-| **LibreHardwareMonitor.Windows.Forms** <br /> Windows Forms based application that presents all data in a graphical interface | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
-| **LibreHardwareMonitor.Avalonia** <br /> Avalonia based application that presents all data in a graphical interface <br/> _In development, not recommended yet_ | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
+| **LibreHardwareMonitorLib** <br /> すべての機能を自分のアプリケーションで使えるようにするライブラリ | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
+| **LibreHardwareMonitor.Windows.Forms** <br /> すべてのデータをグラフィカルな画面で表示する Windows Forms アプリケーション | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
+| **LibreHardwareMonitor.Avalonia** <br /> すべてのデータをグラフィカルな画面で表示する Avalonia アプリケーション <br/> _開発中のため、まだおすすめしません_ | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
 
-## What can it do?
-You can read information from devices such as:
-- Motherboards
-- Intel and AMD processors
-- NVIDIA, AMD and Intel graphics cards
-- HDD, SSD and NVMe hard drives
-- Network cards
+## できること
+次のようなデバイスから情報を読み取れます。
+- マザーボード
+- Intel と AMD のプロセッサー
+- NVIDIA、AMD、Intel のグラフィックカード
+- HDD、SSD、NVMe ドライブ
+- ネットワークカード
 
-## Where can I download it?
-You can download the latest release [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases).
+## ダウンロード
+本家の最新リリースは[こちら](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases)からダウンロードできます。
 
-### Nightly builds
-If you have a **GitHub** account, you can download nightly builds [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions).
+### ナイトリービルド
+**GitHub** アカウントがあれば、ナイトリービルドを[こちら](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions)からダウンロードできます。
 
-Otherwise, you can download the *latest* nightly build
-[here (Windows.Forms)](https://nightly.link/LibreHardwareMonitor/LibreHardwareMonitor/workflows/master/master/LibreHardwareMonitor.Windows.Forms.zip)
-or [here (Avalonia)](https://nightly.link/LibreHardwareMonitor/LibreHardwareMonitor/workflows/master/master/LibreHardwareMonitor.Avalonia%20%28win-x64%29.zip).
+アカウントがない場合は、*最新の*ナイトリービルドを
+[こちら（Windows.Forms）](https://nightly.link/LibreHardwareMonitor/LibreHardwareMonitor/workflows/master/master/LibreHardwareMonitor.Windows.Forms.zip)
+または[こちら（Avalonia）](https://nightly.link/LibreHardwareMonitor/LibreHardwareMonitor/workflows/master/master/LibreHardwareMonitor.Avalonia%20%28win-x64%29.zip)からダウンロードできます。
 
-## How can I help improve it?
-The LibreHardwareMonitor team welcomes feedback and contributions!<br/>
-You can check if it works properly on your motherboard. For many manufacturers, the way of reading data differs a bit, so if you notice any inaccuracies, please send us a pull request. If you have any suggestions or improvements, don't hesitate to create an issue.
+## 改善に協力するには
+LibreHardwareMonitor チームはフィードバックや貢献を歓迎しています。<br/>
+お使いのマザーボードで正しく動作するか確認してみてください。メーカーによってデータの読み取り方が少しずつ異なるため、不正確な点に気づいたらプルリクエストを送ってください。提案や改善案があれば、気軽に Issue を作成してください。
 
-### Which .NET versions are supported?
+### 対応している .NET のバージョン
 
-| Target | Library | Windows.Forms | Avalonia |
+| ターゲット | ライブラリ | Windows.Forms | Avalonia |
 | --- | --- | --- | --- |
 | .NET Framework 4.7.2 | ✅ | ✅ | ❌ |
 | .NET Framework 4.8.1 | ✅ | ✅ | ❌ |
@@ -46,12 +75,12 @@ You can check if it works properly on your motherboard. For many manufacturers, 
 | .NET 10 | ✅ | ✅ | ✅ |
 | .NET 11 | ✅ | ❌ | ❌ |
 
-## Developer information
-**Integrate the library in own application**
-1. Add the [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/) NuGet package to your application.
-2. Use the sample code below.
+## 開発者向け情報
+**自分のアプリケーションにライブラリを組み込む**
+1. [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/) NuGet パッケージをアプリケーションに追加します。
+2. 下のサンプルコードを使います。
 
-**Sample code**
+**サンプルコード**
 ```c#
 Computer computer = new Computer
 {
@@ -103,22 +132,22 @@ public class UpdateVisitor : IVisitor
 }
 ```
 
-**Administrator rights**
+**管理者権限**
 
-Some sensors require administrator privileges to access the data. Restart your IDE with admin privileges, or add an [app.manifest](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests) file to your project with requestedExecutionLevel on requireAdministrator.
+一部のセンサーは、データの取得に管理者権限が必要です。IDE を管理者権限で再起動するか、プロジェクトに [app.manifest](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests) ファイルを追加して requestedExecutionLevel を requireAdministrator に設定してください。
 
-## Warning
+## 注意
 
-We're **not affiliated** with `librehardwaremonitor.com`.<br>
-For your safety, please avoid using that site.
+`librehardwaremonitor.com` とは**無関係**です。<br>
+安全のため、このサイトは利用しないでください。
 
-## Acknowledgements
+## 謝辞
 
-Many thanks to all contributors listed below, and to JetBrains for providing tooling.
+以下のすべての貢献者と、ツールを提供してくれた JetBrains に感謝します。
 
 <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=LibreHardwareMonitor/LibreHardwareMonitor" />
 </a>
 
-## License
-LibreHardwareMonitor is free and open source software licensed under MPL 2.0. Some parts of LibreHardwareMonitor are licensed under different terms, see [THIRD-PARTY-LICENSES](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/THIRD-PARTY-NOTICES.txt).
+## ライセンス
+LibreHardwareMonitor は MPL 2.0 でライセンスされた、自由でオープンソースのソフトウェアです。一部は別の条件でライセンスされています。[THIRD-PARTY-LICENSES](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/THIRD-PARTY-NOTICES.txt) を参照してください。
