@@ -731,7 +731,7 @@ public class SensorGadget : Gadget
     {
         using Form form = new Form
         {
-            Text = "Select Color",
+            Text = Localization.T("Select Color"),
             FormBorderStyle = FormBorderStyle.Sizable,
             StartPosition = FormStartPosition.CenterScreen,
             MinimizeBox = false,
@@ -776,7 +776,7 @@ public class SensorGadget : Gadget
         {
             AutoSize = true,
             Location = new Point(0, 0),
-            Text = "Hex:"
+            Text = Localization.T("Hex:")
         };
         TextBox hexTextBox = new TextBox
         {
@@ -795,7 +795,7 @@ public class SensorGadget : Gadget
         };
         Button cancelButton = new Button
         {
-            Text = "Cancel",
+            Text = Localization.T("Cancel"),
             DialogResult = DialogResult.Cancel,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -1182,8 +1182,8 @@ public class SensorGadget : Gadget
             if (_sensors.Count == 0)
             {
                 x = LeftBorder + 1;
-                g.DrawString("Right-click on a sensor in the main window and select " +
-                             "\"Show in Gadget\" to show the sensor here.",
+                g.DrawString(Localization.T("Right-click on a sensor in the main window and select " +
+                                                "\"Show in Gadget\" to show the sensor here."),
                              _smallFont, _textBrush,
                              new Rectangle(x, y - 1, w - RightBorder - x, 0));
             }

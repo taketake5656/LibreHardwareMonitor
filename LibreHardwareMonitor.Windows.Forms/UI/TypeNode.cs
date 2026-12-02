@@ -110,6 +110,12 @@ public sealed class TypeNode : Node, IExpandPersistNode
         _expanded = settings.GetValue(_expandedIdentifier, true);
     }
 
+    public override string DisplayText
+    {
+        get { return Localization.T(Text); }
+        set { base.DisplayText = value; }
+    }
+
     private void TypeNode_NodeRemoved(Node node)
     {
         node.IsVisibleChanged -= Node_IsVisibleChanged;

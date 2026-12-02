@@ -76,6 +76,7 @@ public class SensorNotifyIcon : IDisposable
             sensorSystemTray.SendExitCommand();
         };
         contextMenuStrip.Items.Add(exitItem);
+        Localization.Apply(contextMenuStrip.Items);
         _notifyIcon.ContextMenuStrip = contextMenuStrip;
         _notifyIcon.DoubleClick += delegate
         {

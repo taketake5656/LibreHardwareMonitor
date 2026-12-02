@@ -6,6 +6,7 @@
 
 using System;
 using System.Windows.Forms;
+using LibreHardwareMonitor.Windows.Forms.Utilities;
 
 namespace LibreHardwareMonitor.Windows.Forms.UI;
 
@@ -16,6 +17,7 @@ public partial class AuthForm : Form
     public AuthForm(MainForm m)
     {
         InitializeComponent();
+        Localization.Apply(this);
         _parent = m;
     }
 

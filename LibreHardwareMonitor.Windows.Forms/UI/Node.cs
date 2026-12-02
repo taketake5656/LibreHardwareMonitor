@@ -72,6 +72,16 @@ public class Node
         }
     }
 
+    /// <summary>
+    /// Text shown in the tree. Can differ from <see cref="Text" /> (e.g. translated), which is also used
+    /// for the web server output and must therefore stay unchanged.
+    /// </summary>
+    public virtual string DisplayText
+    {
+        get { return Text; }
+        set { Text = value; }
+    }
+
     public virtual string ToolTip { get; }
 
     public Image Image { get; set; }

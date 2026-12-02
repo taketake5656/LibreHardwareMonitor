@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows.Forms;
 using LibreHardwareMonitor.Hardware;
+using LibreHardwareMonitor.Windows.Forms.Utilities;
 
 namespace LibreHardwareMonitor.Windows.Forms.UI;
 
@@ -20,6 +21,7 @@ public partial class ParameterForm : Form
     public ParameterForm()
     {
         InitializeComponent();
+        Localization.Apply(this);
     }
 
     public IReadOnlyList<IParameter> Parameters
@@ -106,7 +108,7 @@ public partial class ParameterForm : Form
     {
         if (e.ColumnIndex == 2 && !float.TryParse(e.FormattedValue.ToString(), out float _))
         {
-            dataGridView.Rows[e.RowIndex].Cells[0].ErrorText = "Invalid value";
+            dataGridView.Rows[e.RowIndex].Cells[0].ErrorText = Localization.T("Invalid value");
             e.Cancel = true;
         }
     }

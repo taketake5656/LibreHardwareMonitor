@@ -11,6 +11,7 @@ using System.Net.Sockets;
 using System.Diagnostics;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using System.Net.NetworkInformation;
+using LibreHardwareMonitor.Windows.Forms.Utilities;
 
 namespace LibreHardwareMonitor.Windows.Forms.UI;
 
@@ -22,6 +23,11 @@ public partial class InterfacePortForm : Form
     public InterfacePortForm(MainForm m)
     {
         InitializeComponent();
+        Localization.Apply(this);
+        // Keep the controls next to their (translated) labels.
+        interfaceComboBox.Left = Math.Max(interfaceComboBox.Left, interfaceLabel.Right + 2);
+        portNumericUpDn.Left = Math.Max(portNumericUpDn.Left, label2.Right + 5);
+        webServerLinkLabel.Left = label4.Right;
         _parent = m;
         _localIP = LoadNetworkInterfaces(_parent.Server.ListenerIp);
     }

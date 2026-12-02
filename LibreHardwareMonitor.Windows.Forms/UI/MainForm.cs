@@ -75,6 +75,8 @@ public sealed partial class MainForm : Form
         _settings = new PersistentSettings();
         _settings.Load(Path.ChangeExtension(Application.ExecutablePath, ".config"));
 
+        Localization.Initialize(_settings);
+
         _unitManager = new UnitManager(_settings);
 
         // make sure the buffers used for double buffering are not disposed
@@ -115,12 +117,17 @@ public sealed partial class MainForm : Form
         nodeTextBoxMin.DrawText += NodeTextBoxText_DrawText;
         nodeTextBoxMax.DrawText += NodeTextBoxText_DrawText;
         nodeTextBoxText.EditorShowing += NodeTextBoxText_EditorShowing;
+        nodeTextBoxText.DataPropertyName = nameof(Node.DisplayText);
 
         for (int i = 1; i < treeView.Columns.Count; i++)
         {
             TreeColumn column = treeView.Columns[i];
             column.Width = Math.Max(20, Math.Min(400, _settings.GetValue("treeView.Columns." + column.Header + ".Width", column.Width)));
         }
+
+        // Translate the column headers only after the widths are loaded; the settings keys use the English names.
+        foreach (TreeColumn column in treeView.Columns)
+            column.Header = Localization.T(column.Header);
 
         TreeModel treeModel = new();
         _root = new Node(Environment.MachineName) { Image = EmbeddedResources.GetImage("computer.png") };
@@ -172,14 +179,14 @@ public sealed partial class MainForm : Form
         {
             if (PawnIo.PawnIo.Version < new Version(2, 0, 0, 0))
             {
-                DialogResult result = MessageBox.Show("PawnIO is outdated, do you want to update it?", nameof(LibreHardwareMonitor), MessageBoxButtons.OKCancel);
+                DialogResult result = MessageBox.Show(Localization.T("PawnIO is outdated, do you want to update it?"), nameof(LibreHardwareMonitor), MessageBoxButtons.OKCancel);
                 if (result == DialogResult.OK)
                     InstallPawnIO();
             }
         }
         else
         {
-            DialogResult result = MessageBox.Show("PawnIO is not installed, do you want to install it?", nameof(LibreHardwareMonitor), MessageBoxButtons.OKCancel);
+            DialogResult result = MessageBox.Show(Localization.T("PawnIO is not installed, do you want to install it?"), nameof(LibreHardwareMonitor), MessageBoxButtons.OKCancel);
             if (result == DialogResult.OK)
                 InstallPawnIO();
         }
@@ -247,8 +254,8 @@ public sealed partial class MainForm : Form
             }
             catch (InvalidOperationException)
             {
-                MessageBox.Show("Updating the auto-startup option failed.",
-                                "Error",
+                MessageBox.Show(Localization.T("Updating the auto-startup option failed."),
+                                Localization.T("Error"),
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Error);
 
@@ -537,6 +544,7 @@ public sealed partial class MainForm : Form
         InitializeTheme();
         InitializePlotForm();
         InitializeSplitter();
+        InitializeLanguage();
 
         startupMenuItem.Visible = _startupManager.IsAvailable;
 
@@ -667,6 +675,43 @@ public sealed partial class MainForm : Form
         }
 
         Theme.Current.Apply(this);
+    }
+
+    private void InitializeLanguage()
+    {
+        // Options > Language. The item names are shown in their own language and are not translated.
+        ToolStripMenuItem languageMenuItem = new("Language");
+        ToolStripMenuItem autoLanguageMenuItem = new("Auto");
+        ToolStripMenuItem englishMenuItem = new("English");
+        ToolStripMenuItem japaneseMenuItem = new("日本語");
+        languageMenuItem.DropDownItems.AddRange(new ToolStripItem[] { autoLanguageMenuItem, englishMenuItem, japaneseMenuItem });
+        optionsMenuItem.DropDownItems.Insert(optionsMenuItem.DropDownItems.IndexOf(themeMenuItem) + 1, languageMenuItem);
+
+        UserRadioGroup language = new(Localization.SettingName,
+                                      (int)UILanguage.Auto,
+                                      new[] { autoLanguageMenuItem, englishMenuItem, japaneseMenuItem },
+                                      _settings);
+
+        language.Changed += delegate
+        {
+            MessageBox.Show("The language change will take effect after restarting Libre Hardware Monitor." + Environment.NewLine +
+                            "言語の変更は、Libre Hardware Monitor の再起動後に反映されます。",
+                            "Libre Hardware Monitor",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+        };
+
+        Localization.Apply(mainMenu.Items);
+        englishMenuItem.Text = "English";
+        japaneseMenuItem.Text = "日本語";
+
+        saveFileDialog.Title = Localization.T(saveFileDialog.Title);
+        saveFileDialog.Filter = Localization.T(saveFileDialog.Filter);
+
+        if (_gadget?.ContextMenuStrip != null)
+            Localization.Apply(_gadget.ContextMenuStrip.Items);
+
+        Localization.Apply(_plotPanel);
     }
 
     private void InitializeSplitter()
@@ -971,7 +1016,7 @@ public sealed partial class MainForm : Form
         _plotPanel.SetCurrentSettings();
 
         foreach (TreeColumn column in treeView.Columns)
-            _settings.SetValue("treeView.Columns." + column.Header + ".Width", column.Width);
+            _settings.SetValue("treeView.Columns." + Localization.ToEnglish(column.Header) + ".Width", column.Width);
 
         _settings.SetValue("listenerIp", Server.ListenerIp);
         _settings.SetValue("listenerPort", Server.ListenerPort);
@@ -987,21 +1032,15 @@ public sealed partial class MainForm : Form
         }
         catch (UnauthorizedAccessException)
         {
-            MessageBox.Show("Access to the path '" +
-                            fileName +
-                            "' is denied. " +
-                            "The current settings could not be saved.",
-                            "Error",
+            MessageBox.Show(Localization.F("Access to the path '{0}' is denied. The current settings could not be saved.", fileName),
+                            Localization.T("Error"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Error);
         }
         catch (IOException)
         {
-            MessageBox.Show("The path '" +
-                            fileName +
-                            "' is not writeable. " +
-                            "The current settings could not be saved.",
-                            "Error",
+            MessageBox.Show(Localization.F("The path '{0}' is not writeable. The current settings could not be saved.", fileName),
+                            Localization.T("Error"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Error);
         }
@@ -1204,6 +1243,7 @@ public sealed partial class MainForm : Form
                     treeContextMenu.Items.Add(controlItem);
                 }
 
+                Localization.Apply(treeContextMenu.Items);
                 treeContextMenu.Show(treeView, new Point(m.X, m.Y));
             }
 
@@ -1218,6 +1258,7 @@ public sealed partial class MainForm : Form
                     treeContextMenu.Items.Add(item);
                 }
 
+                Localization.Apply(treeContextMenu.Items);
                 treeContextMenu.Show(treeView, new Point(m.X, m.Y));
             }
         }

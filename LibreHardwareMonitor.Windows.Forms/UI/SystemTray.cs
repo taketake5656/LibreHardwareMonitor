@@ -45,6 +45,7 @@ public class SystemTray : IDisposable
             SendExitCommand();
         };
         contextMenuStrip.Items.Add(exitItem);
+        Localization.Apply(contextMenuStrip.Items);
         _mainIcon.ContextMenuStrip = contextMenuStrip;
         _mainIcon.DoubleClick += delegate
         {
