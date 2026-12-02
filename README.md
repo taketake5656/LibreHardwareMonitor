@@ -22,6 +22,13 @@ System.InvalidOperationException: Object is currently in use elsewhere.
 - **修正内容**：`SensorGadget` で受け取るハードウェア・センサーの追加・削除イベントを、`SynchronizationContext.Post` で UI スレッドに回して処理するようにしました（`LibreHardwareMonitor.Windows.Forms/UI/SensorGadget.cs`）。
 - **確認状況**：v0.9.6 ベースの修正版（`fix/gadget-thread-safety` ブランチ）を 2 週間使い、スリープ復帰後のクラッシュが起きないことを確認済みです。
 
+### UI の日本語表示
+メニュー・ダイアログ・右クリックメニュー（ツリー／ガジェット／トレイ／グラフ）、ツリーの分類名（電圧・温度など）と列見出しを日本語で表示できます。センサー名（「CPU Total」など）は英語のままです。
+
+- **切り替え方**：Options → Language で「Auto（自動）／English／日本語」を選びます。Auto は Windows の表示言語に従います。切り替えは再起動後に反映されます。
+- **翻訳ファイル**：`LibreHardwareMonitor.Windows.Forms/Resources/Languages/Japanese.json`（英語の表示文字列 → 日本語）。訳がない文字列は英語のまま表示されます。
+- **Web サーバー**：`data.json` などの出力は英語のままです（Home Assistant などの連携に影響しないようにするため）。
+
 ### ビルド済みファイルの入手方法
 master に push すると、本家と同じ `master` ワークフローで GitHub Actions のビルドが走ります（NuGet への公開は本家リポジトリでのみ行われます）。
 
