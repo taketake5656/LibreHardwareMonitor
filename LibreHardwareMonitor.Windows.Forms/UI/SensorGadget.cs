@@ -13,6 +13,7 @@ using System.Windows.Forms;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using LibreHardwareMonitor.Hardware;
 using LibreHardwareMonitor.Windows.Forms.UI.Themes;
 using LibreHardwareMonitor.Windows.Forms.Utilities;
@@ -27,6 +28,15 @@ public class SensorGadget : Gadget
     private const int RightBorder = 7;
 
     private readonly UnitManager _unitManager;
+
+    // Hardware and sensor events can be raised on the background update thread (e.g. when a sensor is
+    // activated inside IHardware.Update after resuming from sleep). The gadget must only be modified and
+    // redrawn on the UI thread, because GadgetWindow reuses a single GDI+ Graphics object and _sensors is
+    // not thread-safe. Otherwise GDI+ throws "Object is currently in use elsewhere" in OnPaint.
+    private readonly SynchronizationContext _uiContext;
+    private readonly int _uiThreadId;
+    private volatile bool _disposed;
+
     private Image _back = Utilities.EmbeddedResources.GetImage("gadget.png");
     private Image _image;
     private Image _fore;
@@ -67,6 +77,8 @@ public class SensorGadget : Gadget
     {
         _unitManager = unitManager;
         _settings = settings;
+        _uiContext = SynchronizationContext.Current;
+        _uiThreadId = Thread.CurrentThread.ManagedThreadId;
         computer.HardwareAdded += HardwareAdded;
         computer.HardwareRemoved += HardwareRemoved;
 
@@ -321,6 +333,7 @@ public class SensorGadget : Gadget
 
     public override void Dispose()
     {
+        _disposed = true;
 
         _largeFont.Dispose();
         _largeFont = null;
@@ -383,8 +396,24 @@ public class SensorGadget : Gadget
         base.Dispose();
     }
 
+    private bool PostToUIThread(Action action)
+    {
+        if (_uiContext == null || Thread.CurrentThread.ManagedThreadId == _uiThreadId)
+            return false;
+
+        _uiContext.Post(_ =>
+        {
+            if (!_disposed)
+                action();
+        }, null);
+        return true;
+    }
+
     private void HardwareRemoved(IHardware hardware)
     {
+        if (PostToUIThread(() => HardwareRemoved(hardware)))
+            return;
+
         hardware.SensorAdded -= SensorAdded;
         hardware.SensorRemoved -= SensorRemoved;
 
@@ -397,6 +426,9 @@ public class SensorGadget : Gadget
 
     private void HardwareAdded(IHardware hardware)
     {
+        if (PostToUIThread(() => HardwareAdded(hardware)))
+            return;
+
         foreach (ISensor sensor in hardware.Sensors)
             SensorAdded(sensor);
 
@@ -409,12 +441,18 @@ public class SensorGadget : Gadget
 
     private void SensorAdded(ISensor sensor)
     {
+        if (PostToUIThread(() => SensorAdded(sensor)))
+            return;
+
         if (_settings.GetValue(new Identifier(sensor.Identifier, "gadget").ToString(), false))
             Add(sensor);
     }
 
     private void SensorRemoved(ISensor sensor)
     {
+        if (PostToUIThread(() => SensorRemoved(sensor)))
+            return;
+
         if (Contains(sensor))
             Remove(sensor, false);
     }
