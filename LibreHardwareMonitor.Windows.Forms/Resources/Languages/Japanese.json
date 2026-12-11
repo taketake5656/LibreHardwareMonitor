@@ -117,6 +117,8 @@
   "Maximal normal value: {0}.": "正常範囲の上限：{0}",
   "PawnIO is outdated, do you want to update it?": "PawnIO が古いバージョンです。更新しますか？",
   "PawnIO is not installed, do you want to install it?": "PawnIO がインストールされていません。インストールしますか？",
+  "The bundled PawnIO installer is missing.": "同梱の PawnIO インストーラーが見つかりません。",
+  "Hardware Driver": "ハードウェアドライバー",
   "Updating the auto-startup option failed.": "自動起動の設定を変更できませんでした。",
   "Error": "エラー",
   "Access to the path '{0}' is denied. The current settings could not be saved.": "'{0}' へのアクセスが拒否されました。現在の設定を保存できませんでした。",

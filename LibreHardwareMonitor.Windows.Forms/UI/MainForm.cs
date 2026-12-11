@@ -1095,7 +1095,7 @@ public sealed partial class MainForm : Form
             .GetManifestResourceStream("LibreHardwareMonitor.Windows.Forms.Resources.PawnIO_setup.exe");
 
         if (resource == null)
-            throw new InvalidOperationException("The bundled PawnIO installer is missing.");
+            throw new InvalidOperationException(Localization.T("The bundled PawnIO installer is missing."));
 
         string path = Path.Combine(Path.GetTempPath(), $"PawnIO_setup_{Guid.NewGuid():N}.exe");
         bool installerCreated = false;
@@ -1149,7 +1149,7 @@ public sealed partial class MainForm : Form
         catch (Exception exception)
         {
             if (!_closing && !IsDisposed)
-                MessageBox.Show(this, exception.Message, "Hardware Driver", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, exception.Message, Localization.T("Hardware Driver"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
