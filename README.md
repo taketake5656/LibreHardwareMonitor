@@ -143,10 +143,25 @@ public class UpdateVisitor : IVisitor
 
 一部のセンサーは、データの取得に管理者権限が必要です。IDE を管理者権限で再起動するか、プロジェクトに [app.manifest](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests) ファイルを追加して requestedExecutionLevel を requireAdministrator に設定してください。
 
+### 使用するカーネルドライバー
+
+- **HAWK**：完全にポータブルな [BlackSharp.Driver](https://github.com/Blacktempel/BlackSharp.Driver) を同梱しており、Windows と Linux で動作します（Linux では DKMS モジュールも利用可能）。
+- **PawnIO**：Windows で [PawnIO ドライバー](https://github.com/namazso/PawnIO) とその[モジュール](https://github.com/namazso/PawnIO.Modules)を使ってハードウェアにアクセスします。
+  Windows.Forms 版には PawnIO ドライバーのインストーラーが含まれています。
+
+Windows.Forms 版では、**オプション → ハードウェアドライバー**（Options → Hardware Driver）でドライバーを選べます。
+
+ライブラリを使うアプリケーションでは、`Computer.Open()` を呼ぶ前に
+`HardwareDriver.Kind` を `HardwareDriverKind.Hawk` または `HardwareDriverKind.PawnIo` に設定します。
+どちらの型も `LibreHardwareMonitor.KernelDriver` 名前空間にあります。
+
+選択するドライバーを変更したり `HardwareDriver.Close()` を呼んだりする前に、開いている Computer セッションをすべて閉じてください。
+
 ## 注意
 
-`librehardwaremonitor.com` とは**無関係**です。<br>
-安全のため、このサイトは利用しないでください。
+> [!WARNING]
+> `librehardwaremonitor.com` とは**無関係**です。<br>
+> 安全のため、このサイトは利用しないでください。
 
 ## 謝辞
 
