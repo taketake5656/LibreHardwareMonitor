@@ -692,14 +692,20 @@ public sealed partial class MainForm : Form
                                       new[] { autoLanguageMenuItem, englishMenuItem, japaneseMenuItem },
                                       _settings);
 
+        // UserRadioGroup raises Changed once when a handler is added, so skip that first call to avoid showing the message on every startup.
+        bool languageInitialized = false;
         language.Changed += delegate
         {
+            if (!languageInitialized)
+                return;
+
             MessageBox.Show("The language change will take effect after restarting Libre Hardware Monitor." + Environment.NewLine +
                             "言語の変更は、Libre Hardware Monitor の再起動後に反映されます。",
                             "Libre Hardware Monitor",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
         };
+        languageInitialized = true;
 
         Localization.Apply(mainMenu.Items);
         englishMenuItem.Text = "English";
